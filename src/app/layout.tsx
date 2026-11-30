@@ -1,23 +1,8 @@
 import type { Metadata } from "next";
-import { Work_Sans, EB_Garamond } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import FloatingChat from "@/components/layout/FloatingChat";
 import SecurityGuard from "@/components/layout/SecurityGuard";
-
-// Work Sans — the UI grotesque: navigation, labels, product metadata, buttons.
-const workSans = Work_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-// EB Garamond — the editorial serif: wordmark and storytelling headlines.
-const ebGaramond = EB_Garamond({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const SITE_NAME = "COACH 1";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -61,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${workSans.variable} ${ebGaramond.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col bg-paper text-ink">
         <CartProvider>{children}</CartProvider>
