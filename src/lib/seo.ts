@@ -92,6 +92,8 @@ export function buildProductJsonLd(product: {
   inventory: number;
   compareAtPrice?: number | null;
   slug?: string;
+  ratingAvg?: number | null;
+  ratingCount?: number;
 }) {
   const url = `${SITE_URL}/product/${product.id}`;
   const offer: Record<string, unknown> = {
@@ -119,7 +121,7 @@ export function buildProductJsonLd(product: {
       .slice(0, 10);
   }
 
-  return {
+  const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
@@ -137,6 +139,19 @@ export function buildProductJsonLd(product: {
     offers: offer,
     url,
   };
+
+  // Add aggregateRating if reviews exist
+  if (product.ratingAvg && product.ratingCount && product.ratingCount > 0) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: parseFloat(product.ratingAvg.toString()).toFixed(1),
+      ratingCount: product.ratingCount,
+      bestRating: "5",
+      worstRating: "1",
+    };
+  }
+
+  return schema;
 }
 
 /** BreadcrumbList JSON-LD. */

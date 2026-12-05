@@ -27,7 +27,24 @@ model Product {
   slug           String      @unique
   status         String      @default("ACTIVE")
   subcategory    String?
+  sourceUrl      String?     @unique
+  brand          String      @default("Coach")
+  gtin           String?
+  
+  // Warden (Bot 7) tracking
+  lastStockCheck DateTime?
+  stockCheckFails Int        @default(0)
+  marketPrice    Decimal?    @db.Decimal(10, 2)
+  marketPriceAt  DateTime?
+  
+  // Amplifier (Bot 8) tracking
+  ratingAvg      Decimal?    @db.Decimal(3, 2)
+  ratingCount    Int         @default(0)
+  
   orderItems     OrderItem[]
+  priceHistory   PriceHistory[]
+  stockChecks    StockCheck[]
+  reviews        Review[]
 }
 
 model Campaign {
@@ -161,3 +178,90 @@ model OrderMessage {
   @@index([orderId])
   @@index([createdAt])
 }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BOT 7 — WARDEN (Catalog truth + price guard)
+// ══════════════════════════════════════════════════════════════════════════════
+
+model StockCheck {
+  id              String    @id @default(cuid())
+  productId       String
+  sourceUrl       String
+  status          Int       // HTTP status: 200, 404, 410, 503, etc.
+  soldOutMarker   Boolean   @default(false) // "out of stock", "sold out", etc.
+  price           Decimal?  @db.Decimal(10, 2) // Current price at source
+  failCount       Int       @default(0) // Consecutive failures; 2+ marks OUT_OF_STOCK
+  createdAt       DateTime  @default(now())
+  
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model PriceHistory {
+  id              String    @id @default(cuid())
+  productId       String
+  price           Decimal   @db.Decimal(10, 2)
+  sourcePrice     Decimal?  @db.Decimal(10, 2) // Price at source when recorded
+  driftPct        Decimal?  @db.Decimal(5, 2) // Percentage difference from baseline
+  marketPrice     Decimal?  @db.Decimal(10, 2) // Competitor median
+  marketPriceSrc  String?   // "coach.com", "ebay", "stockx", "reseller"
+  recordedAt      DateTime  @default(now())
+  
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  @@index([productId, recordedAt])
+}
+
+model BotAlert {
+  id              String    @id @default(cuid())
+  type            String    // "STOCK_CHANGE", "PRICE_DRIFT", "IMAGE_BROKEN", "MARKET_PRICE"
+  productId       String?
+  severity        String    @default("WARN") // "INFO", "WARN", "ERROR"
+  title           String
+  body            String    @db.Text
+  readByAdmin     Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  
+  @@index([productId])
+  @@index([readByAdmin, createdAt])
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BOT 8 — AMPLIFIER (Social proof + visual distribution)
+// ══════════════════════════════════════════════════════════════════════════════
+
+model Review {
+  id              String    @id @default(cuid())
+  productId       String
+  orderId         String?   // Which order generated this review (tracking)
+  author          String    // Customer name from order
+  email           String?   // For reply-to
+  rating          Int       // 1–5
+  title           String?
+  body            String    @db.Text
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt       DateTime  @default(now())
+  publishedAt     DateTime?
+  
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  @@index([productId])
+  @@index([status, publishedAt])
+}
+
+model PinterestPin {
+  id              String    @id @default(cuid())
+  productId       String
+  imageUrl        String    // Cloudinary transform URL (1000×1500)
+  boardName       String    // "Tabby", "Rogue", "Brooklyn", "Wallets"
+  pinterestPinId  String?   // ID returned by Pinterest API
+  status          String    @default("DRAFT") // DRAFT, POSTED, FAILED
+  createdAt       DateTime  @default(now())
+  postedAt        DateTime?
+  
+  @@index([productId, boardName])
+  @@index([status])
+}
+

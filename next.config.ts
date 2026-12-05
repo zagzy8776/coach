@@ -14,6 +14,18 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      // Imported Coach catalogue rows point at scene7 when Cloudinary upload is
+      // not configured (workers/lib/cloudinary.ts). /_next/image answers 400
+      // for any host missing here, which renders as a broken photo on every
+      // card, so the scene7 CDN has to be listed.
+      {
+        protocol: "https",
+        hostname: "coach.scene7.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.scene7.com",
+      },
     ],
     // cap decoded image size for any oversized uploads/assets so the image
     // pipeline cannot OOM the build on large project assets.

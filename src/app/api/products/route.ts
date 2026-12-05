@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, hasDatabase } from "@/lib/prisma";
 import { serializeProduct } from "@/lib/serializers";
+import { agentGuard } from "@/lib/agentAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,9 @@ function slugify(name: string): string {
 }
 
 export async function POST(request: Request) {
+  const denied = agentGuard(request);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const {
@@ -101,6 +105,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = agentGuard(request);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

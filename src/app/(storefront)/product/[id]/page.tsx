@@ -138,6 +138,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       ? product.compareAtPrice.toNumber()
       : null,
     slug: product.slug,
+    ratingAvg: product.ratingAvg ? parseFloat(product.ratingAvg.toString()) : null,
+    ratingCount: product.ratingCount || 0,
   });
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
