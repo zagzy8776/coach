@@ -302,8 +302,8 @@ function CheckoutInner() {
     <form onSubmit={submit} className="checkout-page mx-auto max-w-[1100px] text-[13px]">
       {/* Header: logo left, language right */}
       <header className="flex items-center justify-between border-b border-neutral-300 py-4">
-        <Link href="/" aria-label="Home" className="inline-flex h-10 w-10 items-center justify-center border border-black">
-          <span className="font-serif text-xl font-bold">A</span>
+        <Link href="/" aria-label="Coach home" className="inline-flex items-center">
+          <span className="wordmark text-[25px] text-ink">Coach</span>
         </Link>
         <label className="flex items-center gap-2 text-[13px]">
           {t("Change Language")}
